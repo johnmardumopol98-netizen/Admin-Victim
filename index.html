@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            padding-top: 100px;
+            transition: 0.5s;
+        }
+
+        .shake {
+            animation: shake 0.2s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(5px,5px); }
+            50% { transform: translate(-5px,-5px); }
+            100% { transform: translate(5px,5px); }
+        }
+
+        .dark {
+            background: black;
+            color: lime;
+        }
+
+        #adminPanel {
+            display: none;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Welcome to the Website 😇</h1>
+<p>Enjoy browsing...</p>
+
+<div id="adminPanel">
+    <h2>👑 Admin Control</h2>
+    <button onclick="send('shake')">Shake</button>
+    <button onclick="send('dark')">Dark</button>
+    <button onclick="send('hack')">Hack</button>
+    <button onclick="send('reset')">Reset</button>
+</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const isAdmin = urlParams.get("admin") === "1234";
+
+// Show admin panel only if secret code is correct
+if (isAdmin) {
+    document.getElementById("adminPanel").style.display = "block";
+}
+
+// Firebase setup (REPLACE WITH YOUR CONFIG)
+import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js").then(({ initializeApp }) => {
+    import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js").then(({ getDatabase, ref, set, onValue }) => {
+
+        const firebaseConfig = {
+            apiKey: "YOUR_KEY",
+            authDomain: "YOUR_DOMAIN",
+            databaseURL: "YOUR_DATABASE_URL",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_BUCKET",
+            messagingSenderId: "YOUR_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        window.send = function(cmd){
+            if(isAdmin){
+                set(ref(db, "command"), cmd + "_" + Date.now());
+            }
+        }
+
+        onValue(ref(db, "command"), (snapshot)=>{
+            if(snapshot.exists()){
+                let cmd = snapshot.val().split("_")[0];
+
+                if(cmd === "shake"){
+                    document.body.classList.toggle("shake");
+                }
+
+                if(cmd === "dark"){
+                    document.body.classList.toggle("dark");
+                }
+
+                if(cmd === "hack"){
+                    alert("💀 SYSTEM HACKED 💀");
+                }
+
+                if(cmd === "reset"){
+                    document.body.className = "";
+                }
+            }
+        });
+
+    });
+});
+</script>
+
+</body>
+</html>
